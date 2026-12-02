@@ -24,3 +24,198 @@ TEST(SetListTests, InsertedValuesAreFound) {
 }
 
 // ADD YOUR TESTS HERE:
+TEST(SetListTests, ContainsPresentAndAbsent) {
+    SetList<int> s;
+    s.insert(10);
+    s.insert(20);
+    s.insert(30);
+
+    EXPECT_TRUE(s.contains(10));
+    EXPECT_TRUE(s.contains(20));
+    EXPECT_TRUE(s.contains(30));
+    EXPECT_FALSE(s.contains(99));
+}
+
+TEST(SetListTests, DuplicateInsertion) {
+    SetList<int> s;
+    s.insert(10);
+    s.insert(10);
+
+    auto it = s.begin();
+    ASSERT_NE(it, s.end());
+    EXPECT_EQ(*it, 10);
+
+    ++it;
+    EXPECT_EQ(it, s.end());
+}
+
+TEST(SetListTests, DuplicateNotAtFront) {
+    SetList<int> s;
+    s.insert(10);
+    s.insert(20);
+    s.insert(10);
+
+    auto it = s.begin();
+
+    ASSERT_NE(it, s.end());
+    EXPECT_EQ(*it, 20);
+
+    ++it;
+    ASSERT_NE(it, s.end());
+    EXPECT_EQ(*it, 10);
+
+    ++it;
+    EXPECT_EQ(it, s.end());
+}
+
+TEST(SetListTests, InsertReturnsIterator) {
+    SetList<int> s;
+
+    auto it1 = s.insert(10);
+    ASSERT_EQ(it1, s.begin());
+    ASSERT_NE(it1, s.end());
+    EXPECT_EQ(*it1, 10);
+
+    auto it2 = s.insert(20);
+    ASSERT_EQ(it2, s.begin());
+    ASSERT_NE(it2, s.end());
+    EXPECT_EQ(*it2, 20);
+}
+
+TEST(SetListTests, EmptyIteration) {
+    SetList<int> s;
+    EXPECT_EQ(s.begin(), s.end());
+}
+
+TEST(SetListTests, NonEmptyIteration) {
+    SetList<int> s;
+    s.insert(10);
+    s.insert(20);
+    s.insert(30);
+
+    auto it = s.begin();
+
+    ASSERT_NE(it, s.end());
+    EXPECT_EQ(*it, 30);
+
+    ++it;
+    ASSERT_NE(it, s.end());
+    EXPECT_EQ(*it, 20);
+
+    ++it;
+    ASSERT_NE(it, s.end());
+    EXPECT_EQ(*it, 10);
+
+    ++it;
+    EXPECT_EQ(it, s.end());
+}
+
+TEST(SetListTests, StringSet) {
+    SetList<std::string> s;
+
+    s.insert("apple");
+    s.insert("banana");
+    s.insert("apple");
+
+    EXPECT_TRUE(s.contains("apple"));
+    EXPECT_TRUE(s.contains("banana"));
+    EXPECT_FALSE(s.contains("orange"));
+
+    auto it = s.begin();
+
+    ASSERT_NE(it, s.end());
+    EXPECT_EQ(*it, "banana");
+
+    ++it;
+    ASSERT_NE(it, s.end());
+    EXPECT_EQ(*it, "apple");
+
+    ++it;
+    EXPECT_EQ(it, s.end());
+}
+
+TEST(SetListTests, RangeConstructor) {
+    std::vector<int> values = {10, 20, 10, 30};
+    SetList<int> s(values);
+
+    auto it = s.begin();
+
+    ASSERT_NE(it, s.end());
+    EXPECT_EQ(*it, 30);
+
+    ++it;
+    ASSERT_NE(it, s.end());
+    EXPECT_EQ(*it, 20);
+
+    ++it;
+    ASSERT_NE(it, s.end());
+    EXPECT_EQ(*it, 10);
+
+    ++it;
+    EXPECT_EQ(it, s.end());
+}
+
+TEST(SetListTests, PreIncrement) {
+    SetList<int> s;
+    s.insert(10);
+    s.insert(20);
+
+    auto it = s.begin();
+    ASSERT_NE(it, s.end());
+
+    auto& result = ++it;
+
+    ASSERT_NE(it, s.end());
+    EXPECT_EQ(*it, 10);
+    EXPECT_EQ(&result, &it);
+
+    ++it;
+    EXPECT_EQ(it, s.end());
+}
+
+TEST(SetListTests, PostIncrement) {
+    SetList<int> s;
+    s.insert(10);
+    s.insert(20);
+
+    auto it = s.begin();
+    ASSERT_NE(it, s.end());
+
+    auto old = it++;
+
+    ASSERT_NE(old, s.end());
+    ASSERT_NE(it, s.end());
+
+    EXPECT_EQ(*old, 20);
+    EXPECT_EQ(*it, 10);
+}
+
+TEST(SetListTests, IndependentIterators) {
+    SetList<int> s;
+    s.insert(10);
+    s.insert(20);
+
+    auto it1 = s.begin();
+    auto it2 = it1;
+
+    ASSERT_NE(it1, s.end());
+    ++it1;
+
+    ASSERT_NE(it1, s.end());
+    ASSERT_NE(it2, s.end());
+
+    EXPECT_EQ(*it1, 10);
+    EXPECT_EQ(*it2, 20);
+    EXPECT_NE(it1, it2);
+}
+
+TEST(SetListTests, ArrowOperator) {
+    SetList<std::string> s;
+    s.insert("apple");
+
+    auto it = s.begin();
+
+    ASSERT_NE(it, s.end());
+    EXPECT_EQ(it->length(), 5u);
+    EXPECT_EQ(it.operator->(), &(*it));
+}
