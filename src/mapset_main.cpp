@@ -4,7 +4,7 @@
 #include <ranges>
 #include <cctype>
 #include <string>
-#include <map>
+#include "map_array.hpp"
 
 #include "set_list.hpp"
 
@@ -12,8 +12,8 @@ using namespace std;
 
 string to_lowercase(const string& str);
 SetList<string> load_stopwords(istream& stopwords);
-map<string, int> count_words(istream& document, SetList<string>& stopwords);
-void output_word_counts(map<string, int>& word_counts, ostream& output);
+MapArray<string, int> count_words(istream& document, SetList<string>& stopwords);
+void output_word_counts(MapArray<string, int>& word_counts, ostream& output);
 
 int main() {
     ifstream stopwords_file{"stopwords.txt"};
@@ -49,8 +49,8 @@ SetList<string> load_stopwords(istream& stopwords) {
     return S;
 }
 
-map<string, int> count_words(istream& document, SetList<string>& stopwords) {
-    map<string, int> M;
+MapArray<string, int> count_words(istream& document, SetList<string>& stopwords) {
+    MapArray<string, int> M;
 
     for_each(istream_iterator<string>(document),
              istream_iterator<string>(),
@@ -65,7 +65,7 @@ map<string, int> count_words(istream& document, SetList<string>& stopwords) {
     return M;
 }
 
-void output_word_counts(map<string, int>& word_counts, ostream& output) {
+void output_word_counts(MapArray<string, int>& word_counts, ostream& output) {
     for (const auto& [word, count] : word_counts) {
         output << word << " " << count << '\n';
     }
