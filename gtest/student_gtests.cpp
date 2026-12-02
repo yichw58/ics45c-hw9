@@ -230,3 +230,58 @@ TEST(SetListTests, PostIncrement) {
     ASSERT_NE(last, s.end());
     EXPECT_EQ(*last, 10);
 }
+
+TEST(SetListTests, ArrowOperatorAddress) {
+    SetList<std::string> s;
+    s.insert("apple");
+    s.insert("hi");
+
+    auto it = s.begin();
+
+    ASSERT_NE(it, s.end());
+    EXPECT_EQ(it.operator->(), &(*it));
+    ASSERT_NE(it.operator->(), nullptr);
+    EXPECT_EQ(it->length(), 2u);
+
+    ++it;
+
+    ASSERT_NE(it, s.end());
+    EXPECT_EQ(it.operator->(), &(*it));
+    ASSERT_NE(it.operator->(), nullptr);
+    EXPECT_EQ(it->length(), 5u);
+}
+
+TEST(SetListTests, DereferenceReturnsReference) {
+    SetList<int> s;
+    s.insert(10);
+
+    auto it = s.begin();
+    ASSERT_NE(it, s.end());
+
+    *it = 50;
+
+    EXPECT_EQ(*s.begin(), 50);
+}
+
+TEST(SetListTests, SinglePassInputRange) {
+    std::istringstream stream("8 3 5 8");
+    auto input = std::ranges::istream_view<int>(stream);
+
+    SetList<int> s(input);
+
+    auto it = s.begin();
+
+    ASSERT_NE(it, s.end());
+    EXPECT_EQ(*it, 5);
+
+    ++it;
+    ASSERT_NE(it, s.end());
+    EXPECT_EQ(*it, 3);
+
+    ++it;
+    ASSERT_NE(it, s.end());
+    EXPECT_EQ(*it, 8);
+
+    ++it;
+    EXPECT_EQ(it, s.end());
+}
