@@ -12,6 +12,11 @@
 
 #include "set_list.hpp"
 
+#include <string>
+#include <vector>
+#include <sstream>
+#include <ranges>
+
 TEST(SetListTests, NewSetContainsNothing) {
     SetList<int> s;
     EXPECT_FALSE(s.contains(1));
@@ -218,4 +223,130 @@ TEST(SetListTests, ArrowOperator) {
     ASSERT_NE(it, s.end());
     EXPECT_EQ(it->length(), 5u);
     EXPECT_EQ(it.operator->(), &(*it));
+}
+
+
+TEST(SetListTests, UnsortedInsertionOrder) {
+    SetList<int> s;
+    s.insert(30);
+    s.insert(10);
+    s.insert(20);
+
+    auto it = s.begin();
+
+    ASSERT_NE(it, s.end());
+    EXPECT_EQ(*it, 20);
+
+    ++it;
+    ASSERT_NE(it, s.end());
+    EXPECT_EQ(*it, 10);
+
+    ++it;
+    ASSERT_NE(it, s.end());
+    EXPECT_EQ(*it, 30);
+
+    ++it;
+    EXPECT_EQ(it, s.end());
+}
+
+TEST(SetListTests, UnsortedRangeConstructor) {
+    std::vector<int> values = {30, 10, 20, 30};
+    SetList<int> s(values);
+
+    auto it = s.begin();
+
+    ASSERT_NE(it, s.end());
+    EXPECT_EQ(*it, 20);
+
+    ++it;
+    ASSERT_NE(it, s.end());
+    EXPECT_EQ(*it, 10);
+
+    ++it;
+    ASSERT_NE(it, s.end());
+    EXPECT_EQ(*it, 30);
+
+    ++it;
+    EXPECT_EQ(it, s.end());
+}
+
+TEST(SetListTests, SinglePassInputRange) {
+    std::istringstream stream("8 3 5 8");
+    auto input = std::ranges::istream_view<int>(stream);
+
+    SetList<int> s(input);
+
+    auto it = s.begin();
+
+    ASSERT_NE(it, s.end());
+    EXPECT_EQ(*it, 5);
+
+    ++it;
+    ASSERT_NE(it, s.end());
+    EXPECT_EQ(*it, 3);
+
+    ++it;
+    ASSERT_NE(it, s.end());
+    EXPECT_EQ(*it, 8);
+
+    ++it;
+    EXPECT_EQ(it, s.end());
+}
+
+TEST(SetListTests, PostIncrementLastElement) {
+    SetList<int> s;
+    s.insert(10);
+
+    auto it = s.begin();
+    ASSERT_NE(it, s.end());
+
+    auto old = it++;
+
+    EXPECT_EQ(it, s.end());
+
+    ASSERT_NE(old, s.end());
+    EXPECT_EQ(*old, 10);
+}
+
+TEST(SetListTests, DuplicateInMiddle) {
+    SetList<int> s;
+    s.insert(30);
+    s.insert(10);
+    s.insert(20);
+    s.insert(10);
+
+    auto it = s.begin();
+
+    ASSERT_NE(it, s.end());
+    EXPECT_EQ(*it, 20);
+
+    ++it;
+    ASSERT_NE(it, s.end());
+    EXPECT_EQ(*it, 10);
+
+    ++it;
+    ASSERT_NE(it, s.end());
+    EXPECT_EQ(*it, 30);
+
+    ++it;
+    EXPECT_EQ(it, s.end());
+}
+
+TEST(SetListTests, DereferenceReturnsReference) {
+    SetList<int> s;
+    s.insert(10);
+
+    auto it = s.begin();
+    ASSERT_NE(it, s.end());
+
+    *it = 50;
+
+    EXPECT_EQ(*s.begin(), 50);
+}
+
+TEST(SetListTests, DefaultConstructedIterators) {
+    SetList<int>::iterator it1;
+    SetList<int>::iterator it2;
+
+    EXPECT_EQ(it1, it2);
 }
